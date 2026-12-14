@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BitPro Sale — Real-Time Invoicing &amp; Fast Keyboard Billing</title>
+  <title>BitPro Sale — Real-Time Invoicing (Mobile &amp; Desktop)</title>
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Load Google Fonts: Inter & JetBrains Mono -->
@@ -27,9 +27,10 @@
       font-family: 'Inter', sans-serif;
       background-color: #f3f5f8;
       color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* Crisp focus ring for keyboard-first navigation */
+    /* Crisp focus ring */
     input:focus,
     select:focus,
     button:focus-visible {
@@ -39,7 +40,7 @@
       background-color: #ffffff;
     }
 
-    /* Hide default number spinners for compact numeric cells */
+    /* Hide default number spinners */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -49,7 +50,7 @@
       -moz-appearance: textfield;
     }
 
-    /* Keycap flash animation on shortcut trigger */
+    /* Keycap flash animation on desktop shortcut trigger */
     @keyframes keyFlash {
       0% { transform: scale(0.94); background-color: #2563eb; color: #ffffff; }
       100% { transform: scale(1); }
@@ -93,28 +94,29 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between pb-14 text-[13px] antialiased selection:bg-blue-100">
+<body class="min-h-screen flex flex-col justify-between pb-20 md:pb-14 text-[13px] antialiased selection:bg-blue-100">
 
   <!-- ===================================================================== -->
   <!-- VIEW 1: REAL-TIME INVOICES LIST SCREEN (DEFAULT VIEW)                 -->
   <!-- ===================================================================== -->
-  <div id="invoicesListView" class="w-full max-w-6xl mx-auto px-2 sm:px-4 pt-2.5 pb-4">
+  <div id="invoicesListView" class="w-full max-w-6xl mx-auto px-3 sm:px-4 pt-3 pb-4">
 
     <!-- Top Header & Live Sync Indicator -->
-    <header class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-      <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-md bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+    <header class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 md:w-7 md:h-7 rounded-lg md:rounded-md bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
           BP
         </div>
-        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Invoices</h1>
-        <!-- Live Firestore Sync Pill -->
-        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-          <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-          <span id="syncStatusText">Connecting Firestore...</span>
-        </span>
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Invoices</h1>
+          <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="syncStatusText">Connecting...</span>
+          </span>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="hidden md:flex items-center gap-2">
         <button type="button" onclick="openInvoiceEditor(null)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition shadow-xs">
           <span>+ New Invoice</span>
           <kbd class="font-mono text-[10px] px-1 bg-blue-500 border border-blue-400 rounded text-white">F2</kbd>
@@ -123,17 +125,17 @@
     </header>
 
     <!-- Compact KPI Summary Strip -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2.5">
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
       <div class="bg-white rounded-lg border border-slate-200/90 px-3 py-2 shadow-2xs">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Invoices</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Invoices</div>
         <div id="kpiTotalCount" class="font-mono text-base font-bold text-slate-900 mt-0.5">0</div>
       </div>
       <div class="bg-white rounded-lg border border-slate-200/90 px-3 py-2 shadow-2xs">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Sales (OMR)</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Sales</div>
         <div id="kpiTotalSales" class="font-mono text-base font-bold text-blue-700 mt-0.5">0.000</div>
       </div>
       <div class="bg-white rounded-lg border border-slate-200/90 px-3 py-2 shadow-2xs">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Credit Sales Due</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Credit Due</div>
         <div id="kpiCreditDue" class="font-mono text-base font-bold text-amber-600 mt-0.5">0.000</div>
       </div>
       <div class="bg-white rounded-lg border border-slate-200/90 px-3 py-2 shadow-2xs">
@@ -143,40 +145,45 @@
     </section>
 
     <!-- Filter & Instant Search Bar -->
-    <section class="bg-white rounded-t-lg border border-b-0 border-slate-200/90 p-2.5 flex flex-wrap items-center justify-between gap-2">
-      <!-- Search Input (F1 or /) -->
-      <div class="relative flex-1 min-w-[220px]">
-        <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 pointer-events-none">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <section class="bg-white rounded-lg md:rounded-b-none border border-slate-200/90 p-2.5 mb-2.5 md:mb-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+      <div class="relative flex-1">
+        <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+          <svg class="w-4 h-4 md:w-3.5 md:h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.3-4.3"></path>
           </svg>
         </span>
         <input type="text" id="listSearchInput" oninput="renderInvoicesList()"
-          placeholder="Search by Invoice #, Customer, Job Card, or Status..."
-          class="w-full h-8 pl-8 pr-14 text-xs bg-slate-50/70 border border-slate-300 rounded-md text-slate-800 placeholder:text-slate-400" />
-        <div class="absolute inset-y-0 right-2 flex items-center gap-1 pointer-events-none">
+          placeholder="Search invoice #, customer, job card..."
+          class="w-full h-10 md:h-8 pl-9 md:pl-8 pr-4 md:pr-14 text-base md:text-xs bg-slate-50/70 border border-slate-300 rounded-md text-slate-800 placeholder:text-slate-400" />
+        <div class="hidden md:flex absolute inset-y-0 right-2 items-center gap-1 pointer-events-none">
           <kbd class="font-mono text-[10px] px-1 bg-white border border-slate-300 text-slate-500 rounded">F1</kbd>
           <kbd class="font-mono text-[10px] px-1 bg-white border border-slate-300 text-slate-500 rounded">/</kbd>
         </div>
       </div>
 
-      <!-- Status Filter Pills -->
-      <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-md border border-slate-200">
-        <button type="button" data-filter="all" onclick="setListFilter('all')" class="filter-pill px-2.5 py-1 rounded text-xs font-semibold bg-white text-slate-900 shadow-2xs transition">
+      <div class="grid grid-cols-3 sm:flex items-center gap-1 bg-slate-100 p-1 md:p-0.5 rounded-md border border-slate-200">
+        <button type="button" data-filter="all" onclick="setListFilter('all')" class="filter-pill px-3 py-1.5 md:py-1 rounded text-xs font-semibold bg-white text-slate-900 shadow-2xs transition text-center">
           All
         </button>
-        <button type="button" data-filter="paid" onclick="setListFilter('paid')" class="filter-pill px-2.5 py-1 rounded text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+        <button type="button" data-filter="paid" onclick="setListFilter('paid')" class="filter-pill px-3 py-1.5 md:py-1 rounded text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center">
           Paid
         </button>
-        <button type="button" data-filter="credit" onclick="setListFilter('credit')" class="filter-pill px-2.5 py-1 rounded text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+        <button type="button" data-filter="credit" onclick="setListFilter('credit')" class="filter-pill px-3 py-1.5 md:py-1 rounded text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center">
           Credit
         </button>
       </div>
     </section>
 
-    <!-- High-Density Keyboard-Navigable Invoices Table -->
-    <section class="bg-white rounded-b-lg border border-slate-200/90 shadow-xs overflow-hidden">
+    <!-- MOBILE VIEW: Compact Touch Cards (< md) -->
+    <section id="mobileInvoicesCards" class="md:hidden space-y-2">
+      <div class="bg-white rounded-lg border border-slate-200 p-6 text-center text-xs text-slate-400">
+        Loading real-time invoices...
+      </div>
+    </section>
+
+    <!-- DESKTOP VIEW: High-Density Keyboard-Navigable Table (>= md) -->
+    <section class="hidden md:block bg-white rounded-b-lg border border-t-0 border-slate-200/90 shadow-xs overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-left min-w-[740px]">
           <thead>
@@ -206,36 +213,39 @@
   <!-- ===================================================================== -->
   <!-- VIEW 2: STANDARDIZED COMPACT INVOICE ENTRY / EDIT SCREEN              -->
   <!-- ===================================================================== -->
-  <div id="invoiceEditorView" class="hidden w-full max-w-6xl mx-auto px-2 sm:px-4 pt-2.5 pb-4">
+  <div id="invoiceEditorView" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-4 pt-3 pb-4">
 
     <!-- Top Header Bar -->
-    <header class="flex flex-wrap items-center justify-between gap-2 mb-2">
-      <div class="flex items-center gap-2.5">
+    <header class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2">
         <button type="button" id="backToInvoicesBtn" onclick="attemptGoBackToInvoices()"
-          class="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 text-xs font-semibold px-2.5 py-1 rounded-md hover:bg-slate-100 transition shadow-2xs">
+          class="inline-flex items-center gap-1.5 text-slate-700 hover:text-slate-900 bg-white border border-slate-300 text-xs font-semibold px-3 py-2 md:px-2.5 md:py-1 rounded-md hover:bg-slate-100 transition shadow-2xs">
           <span>&larr; Invoices</span>
-          <kbd class="font-mono text-[10px] px-1 bg-slate-100 border border-slate-300 rounded text-slate-600">Esc</kbd>
+          <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-slate-100 border border-slate-300 rounded text-slate-600">Esc</kbd>
         </button>
-        <h1 id="editorPageTitle" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">New Invoice</h1>
-        <span id="invoiceNumberBadge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-300">
-          INV-2026-0001
-        </span>
-        <span id="editorModeBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="editorPageTitle" class="text-base sm:text-xl font-bold text-slate-900 tracking-tight">New Invoice</h1>
+            <span id="invoiceNumberBadge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-300">
+              INV-2026-0001
+            </span>
+          </div>
+        </div>
+        <span id="editorModeBadge" class="hidden lg:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
           Create Mode
         </span>
       </div>
 
-      <!-- Top Action Buttons -->
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="openPrintPreviewFromEditor()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition shadow-2xs">
-          <kbd class="font-mono text-[10px] px-1 bg-slate-100 border border-slate-300 rounded text-slate-600">F11</kbd>
+        <button type="button" onclick="openPrintPreviewFromEditor()" class="inline-flex items-center gap-1 px-3 py-2 md:px-2.5 md:py-1.5 rounded-md text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition shadow-2xs">
+          <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-slate-100 border border-slate-300 rounded text-slate-600">F11</kbd>
           <span>Print</span>
         </button>
-        <button type="button" onclick="attemptGoBackToInvoices()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition shadow-2xs">
+        <button type="button" onclick="attemptGoBackToInvoices()" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition shadow-2xs">
           <kbd class="font-mono text-[10px] px-1 bg-slate-100 border border-slate-300 rounded text-slate-600">Esc</kbd>
           <span>Cancel</span>
         </button>
-        <button type="button" id="saveInvoiceBtn" onclick="saveInvoiceToFirestore()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition shadow-xs">
+        <button type="button" id="saveInvoiceBtn" onclick="saveInvoiceToFirestore()" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition shadow-xs">
           <kbd class="font-mono text-[10px] px-1 bg-blue-500 border border-blue-400 rounded text-white">F10</kbd>
           <span>Save Invoice</span>
         </button>
@@ -243,37 +253,37 @@
     </header>
 
     <!-- Main Compact Invoice Card -->
-    <main class="bg-white rounded-lg border border-slate-200/90 shadow-xs overflow-hidden">
+    <main class="bg-white rounded-lg border border-slate-200/90 shadow-xs overflow-visible">
 
-      <!-- SECTION 1: Compact Single-Band Header Grid -->
-      <section class="p-3 bg-slate-50/60 border-b border-slate-200">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+      <!-- SECTION 1: Compact Header Grid -->
+      <section class="p-3 bg-slate-50/60 border-b border-slate-200 rounded-t-lg">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-2.5 items-end">
 
           <!-- Customer (5 cols) -->
           <div class="md:col-span-5">
             <div class="flex items-center justify-between mb-1">
-              <label for="customerSelect" class="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
+              <label for="customerSelect" class="text-xs md:text-[11px] font-semibold text-slate-700 flex items-center gap-1">
                 <span>Customer</span>
-                <kbd class="font-mono text-[10px] px-1 bg-slate-200/80 text-slate-600 rounded">F1</kbd>
+                <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-slate-200/80 text-slate-600 rounded">F1</kbd>
               </label>
-              <button type="button" onclick="openCustomerModal()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 px-1.5 py-0.2 rounded hover:bg-blue-50 transition">
-                <span>+ New</span>
-                <kbd class="font-mono text-[10px] px-1 bg-blue-100 text-blue-700 rounded">F2</kbd>
+              <button type="button" onclick="openCustomerModal()" class="inline-flex items-center gap-1 text-xs md:text-[11px] font-semibold text-blue-600 hover:text-blue-800 px-2 py-0.5 rounded bg-blue-50 md:bg-transparent hover:bg-blue-50 transition">
+                <span>+ New Customer</span>
+                <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-blue-100 text-blue-700 rounded">F2</kbd>
               </button>
             </div>
-            <select id="customerSelect" onchange="markEditorDirty()" class="w-full h-8 px-2.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 font-medium">
+            <select id="customerSelect" onchange="markEditorDirty()" class="w-full h-10 md:h-8 px-2.5 text-base md:text-xs bg-white border border-slate-300 rounded-md text-slate-800 font-medium">
               <option value="walk-in">— Walk-in / No customer —</option>
             </select>
           </div>
 
           <!-- Job Card (3 cols) -->
           <div class="md:col-span-3">
-            <label for="jobCardInput" class="block text-[11px] font-semibold text-slate-700 mb-1">
+            <label for="jobCardInput" class="block text-xs md:text-[11px] font-semibold text-slate-700 mb-1">
               Job Card <span class="text-slate-400 font-normal">(optional)</span>
             </label>
             <input type="text" id="jobCardInput" list="jobCardsList" onchange="handleJobCardInput()" oninput="markEditorDirty()"
               placeholder="— None or JC-2026-XXX —"
-              class="w-full h-8 px-2.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 placeholder:text-slate-400" />
+              class="w-full h-10 md:h-8 px-2.5 text-base md:text-xs bg-white border border-slate-300 rounded-md text-slate-800 placeholder:text-slate-400" />
             <datalist id="jobCardsList">
               <option value="JC-2026-084">JC-2026-084 (Screen &amp; Battery)</option>
               <option value="JC-2026-085">JC-2026-085 (Full Diagnostics)</option>
@@ -281,59 +291,60 @@
             </datalist>
           </div>
 
-          <!-- Invoice Date (2 cols) -->
-          <div class="md:col-span-2">
-            <label for="invoiceDate" class="block text-[11px] font-semibold text-slate-700 mb-1">
-              Invoice Date <span class="text-red-500">*</span>
-            </label>
-            <input type="date" id="invoiceDate" value="2026-12-14" onchange="markEditorDirty()"
-              class="w-full h-8 px-2 text-xs font-mono bg-white border border-slate-300 rounded-md text-slate-800" />
+          <!-- Invoice Date & Credit Sale -->
+          <div class="grid grid-cols-2 gap-2.5 md:contents">
+            <div class="md:col-span-2">
+              <label for="invoiceDate" class="block text-xs md:text-[11px] font-semibold text-slate-700 mb-1">
+                Invoice Date <span class="text-red-500">*</span>
+              </label>
+              <input type="date" id="invoiceDate" value="2026-12-14" onchange="markEditorDirty()"
+                class="w-full h-10 md:h-8 px-2 text-sm md:text-xs font-mono bg-white border border-slate-300 rounded-md text-slate-800" />
+            </div>
+
+            <div class="md:col-span-2 flex items-end">
+              <label for="creditSaleCheck" class="w-full h-10 md:h-8 px-2.5 flex items-center justify-between bg-white border border-slate-300 rounded-md cursor-pointer hover:bg-slate-50 select-none">
+                <span class="inline-flex items-center gap-2 md:gap-1.5 text-xs font-semibold text-slate-700">
+                  <input type="checkbox" id="creditSaleCheck" onchange="handleCreditSaleToggle(true)" class="w-4 h-4 md:w-3.5 md:h-3.5 rounded text-blue-600 border-slate-300 focus:ring-0" />
+                  <span>Credit Sale</span>
+                </span>
+                <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-slate-100 border border-slate-200 text-slate-500 rounded">F6</kbd>
+              </label>
+            </div>
           </div>
 
-          <!-- Credit Sale Toggle (2 cols) -->
-          <div class="md:col-span-2 flex items-center h-8">
-            <label for="creditSaleCheck" class="w-full h-8 px-2.5 flex items-center justify-between bg-white border border-slate-300 rounded-md cursor-pointer hover:bg-slate-50 select-none">
-              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                <input type="checkbox" id="creditSaleCheck" onchange="handleCreditSaleToggle(true)" class="w-3.5 h-3.5 rounded text-blue-600 border-slate-300 focus:ring-0" />
-                <span>Credit Sale</span>
-              </span>
-              <kbd class="font-mono text-[10px] px-1 bg-slate-100 border border-slate-200 text-slate-500 rounded">F6</kbd>
-            </label>
-          </div>
-
-          <!-- Compact Single-Line Notes (12 cols) -->
+          <!-- Compact Single-Line Notes -->
           <div class="md:col-span-12">
-            <div class="flex items-center gap-2">
-              <label for="notesInput" class="shrink-0 text-[11px] font-semibold text-slate-600 flex items-center gap-1">
+            <div class="flex flex-col md:flex-row md:items-center gap-1 md:gap-2">
+              <label for="notesInput" class="shrink-0 text-xs md:text-[11px] font-semibold text-slate-600 flex items-center gap-1">
                 <span>Notes</span>
-                <kbd class="font-mono text-[10px] px-1 bg-slate-200/80 text-slate-600 rounded">F9</kbd>
+                <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-slate-200/80 text-slate-600 rounded">F9</kbd>
               </label>
               <input type="text" id="notesInput" oninput="markEditorDirty()" placeholder="Optional remarks, PO number, or delivery notes..."
-                class="w-full h-7 px-2.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 placeholder:text-slate-400" />
+                class="w-full h-10 md:h-7 px-2.5 text-base md:text-xs bg-white border border-slate-300 rounded-md text-slate-800 placeholder:text-slate-400" />
             </div>
           </div>
 
         </div>
       </section>
 
-      <!-- SECTION 2: Services / Labour Table -->
+      <!-- SECTION 2: Services / Labour (Searchable Service Combobox) -->
       <section class="p-3 border-b border-slate-200">
-        <div class="flex items-center justify-between mb-1.5">
+        <div class="flex items-center justify-between mb-2 md:mb-1.5">
           <div class="flex items-center gap-2">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Services / Labour</h2>
-            <span class="text-[11px] text-slate-400 hidden sm:inline">(<kbd class="font-mono text-[10px] px-1 bg-slate-100 border rounded">Enter</kbd> in Tax % = next row, <kbd class="font-mono text-[10px] px-1 bg-slate-100 border rounded">Ctrl+Bksp</kbd> = delete row)</span>
+            <span class="text-[11px] text-slate-400 hidden lg:inline">(Type to search services or enter custom • <kbd class="font-mono text-[10px] px-1 bg-slate-100 border rounded">Enter</kbd> in Tax % = next row)</span>
           </div>
-          <button type="button" onclick="addServiceRow(true)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">
+          <button type="button" onclick="addServiceRow(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 md:px-2.5 md:py-1 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">
             <span>+ Add Service</span>
-            <kbd class="font-mono text-[10px] px-1 bg-blue-500 border border-blue-400 rounded text-white">F4</kbd>
+            <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-blue-500 border border-blue-400 rounded text-white">F4</kbd>
           </button>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-md">
-          <table class="w-full border-collapse text-left min-w-[600px]">
-            <thead>
+        <div class="md:border md:border-slate-200 md:rounded-md md:overflow-visible">
+          <table class="w-full border-collapse text-left block md:table">
+            <thead class="hidden md:table-header-group">
               <tr class="bg-slate-100/90 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                <th class="py-1.5 px-2 w-[48%]">Description <span class="text-red-500">*</span></th>
+                <th class="py-1.5 px-2 w-[48%]">Service / Description <span class="text-red-500">*</span></th>
                 <th class="py-1.5 px-2 w-[11%] text-right">Qty <span class="text-red-500">*</span></th>
                 <th class="py-1.5 px-2 w-[15%] text-right">Unit Price <span class="text-red-500">*</span></th>
                 <th class="py-1.5 px-2 w-[11%] text-right">Tax %</th>
@@ -341,48 +352,48 @@
                 <th class="py-1.5 px-1.5 w-[4%] text-center"></th>
               </tr>
             </thead>
-            <tbody id="servicesBody" class="divide-y divide-slate-100 bg-white">
+            <tbody id="servicesBody" class="block md:table-row-group space-y-2.5 md:space-y-0 md:divide-y md:divide-slate-100 bg-white">
               <!-- Populated dynamically -->
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- SECTION 3: Inventory / Part Table -->
+      <!-- SECTION 3: Inventory / Part (Searchable Part Combobox) -->
       <section class="p-3 border-b border-slate-200">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 md:mb-1.5">
           <div class="flex items-center gap-2">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Inventory / Part</h2>
-            <span class="text-[11px] text-slate-400 hidden md:inline">(Synced with Firestore <code class="text-slate-600">parts</code> — type code/name and press <kbd class="font-mono text-[10px] px-1 bg-slate-100 border rounded">Enter</kbd>)</span>
+            <span class="text-[11px] text-slate-400 hidden lg:inline">(Searchable part dropdown &amp; barcode quick-add synced with <code class="text-slate-600">parts</code>)</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="openQuickPartModal()" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition">
-              <span>+ New Catalog Part</span>
+            <button type="button" onclick="openQuickPartModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 md:px-2 md:py-1 rounded-md text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition">
+              <span>+ Catalog Part</span>
             </button>
-            <button type="button" onclick="addPartRow(true)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+            <button type="button" onclick="addPartRow(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 md:px-2.5 md:py-1 rounded-md text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">
               <span>+ Add Part</span>
-              <kbd class="font-mono text-[10px] px-1 bg-emerald-500 border border-emerald-400 rounded text-white">F5</kbd>
+              <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-emerald-500 border border-emerald-400 rounded text-white">F5</kbd>
             </button>
           </div>
         </div>
 
         <!-- Compact Barcode / Quick Search Strip -->
-        <div class="flex items-center gap-1.5 mb-2">
+        <div class="flex items-center gap-1.5 mb-2.5 md:mb-2">
           <div class="relative flex-1">
-            <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 pointer-events-none">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <span class="absolute inset-y-0 left-3 md:left-2.5 flex items-center text-slate-400 pointer-events-none">
+              <svg class="w-4 h-4 md:w-3.5 md:h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <circle cx="11" cy="11" r="8"></circle>
                 <path d="m21 21-4.3-4.3"></path>
               </svg>
             </span>
             <input type="text" id="barcodeSearchInput" list="partsCatalogList"
-              placeholder="Scan barcode or type part name / code (e.g. BAT-01, Screen, Charger, Filter)..."
-              class="w-full h-8 pl-8 pr-16 text-xs bg-slate-50/70 border border-slate-300 rounded-md text-slate-800 placeholder:text-slate-400" />
+              placeholder="Scan barcode or quick-add part code / name..."
+              class="w-full h-10 md:h-8 pl-9 md:pl-8 pr-10 md:pr-16 text-base md:text-xs bg-slate-50/70 border border-slate-300 rounded-md text-slate-800 placeholder:text-slate-400" />
             <datalist id="partsCatalogList"></datalist>
             <div class="absolute inset-y-0 right-2 flex items-center gap-1.5">
-              <kbd class="font-mono text-[10px] px-1 bg-white border border-slate-300 text-slate-500 rounded">F3</kbd>
-              <button type="button" onclick="simulateBarcodeScan()" title="Quick Scan Sample Part" class="p-1 text-slate-500 hover:text-blue-600 rounded hover:bg-slate-200/70">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-white border border-slate-300 text-slate-500 rounded">F3</kbd>
+              <button type="button" onclick="simulateBarcodeScan()" title="Quick Scan Sample Part" class="p-1.5 md:p-1 text-slate-500 hover:text-blue-600 rounded hover:bg-slate-200/70">
+                <svg class="w-4 h-4 md:w-3.5 md:h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
                   <circle cx="12" cy="13" r="3"/>
                 </svg>
@@ -390,19 +401,19 @@
             </div>
           </div>
           <button type="button" onclick="handleQuickPartAdd()" title="Add searched part to table"
-            class="h-8 px-3 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center transition shrink-0">
+            class="h-10 md:h-8 px-4 md:px-3 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold text-base md:text-sm flex items-center justify-center transition shrink-0">
             +
           </button>
         </div>
 
         <!-- Parts Grid -->
-        <div class="overflow-x-auto border border-slate-200 rounded-md">
-          <table class="w-full border-collapse text-left min-w-[720px]">
-            <thead>
+        <div class="md:border md:border-slate-200 md:rounded-md md:overflow-visible">
+          <table class="w-full border-collapse text-left block md:table">
+            <thead class="hidden md:table-header-group">
               <tr class="bg-slate-100/90 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                <th class="py-1.5 px-2 w-[23%]">Part <span class="text-red-500">*</span></th>
+                <th class="py-1.5 px-2 w-[25%]">Searchable Part <span class="text-red-500">*</span></th>
                 <th class="py-1.5 px-1 w-[3%] text-center" title="Stock Info"></th>
-                <th class="py-1.5 px-2 w-[23%]">Description</th>
+                <th class="py-1.5 px-2 w-[21%]">Description</th>
                 <th class="py-1.5 px-2 w-[9%] text-right">Qty <span class="text-red-500">*</span></th>
                 <th class="py-1.5 px-2 w-[10%]">UOM</th>
                 <th class="py-1.5 px-2 w-[11%] text-right">Unit Price <span class="text-red-500">*</span></th>
@@ -411,7 +422,7 @@
                 <th class="py-1.5 px-1.5 w-[3%] text-center"></th>
               </tr>
             </thead>
-            <tbody id="partsBody" class="divide-y divide-slate-100 bg-white">
+            <tbody id="partsBody" class="block md:table-row-group space-y-2.5 md:space-y-0 md:divide-y md:divide-slate-100 bg-white">
               <!-- Populated dynamically -->
             </tbody>
           </table>
@@ -419,16 +430,15 @@
       </section>
 
       <!-- SECTION 4: Compact Footer & Totals -->
-      <section class="p-3 bg-slate-50/70">
-        <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
+      <section class="p-3 bg-slate-50/70 rounded-b-lg">
+        <div class="flex flex-col md:flex-row items-stretch md:items-end justify-between gap-3 md:gap-4">
 
-          <!-- Left: Payment Account -->
           <div class="w-full md:w-80">
-            <label for="paymentAccountSelect" class="flex items-center justify-between text-[11px] font-semibold text-slate-700 mb-1">
+            <label for="paymentAccountSelect" class="flex items-center justify-between text-xs md:text-[11px] font-semibold text-slate-700 mb-1">
               <span>Payment Account <span id="paymentReqStar" class="text-red-500">*</span></span>
-              <kbd class="font-mono text-[10px] px-1 bg-slate-200/80 text-slate-600 rounded">F8</kbd>
+              <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-slate-200/80 text-slate-600 rounded">F8</kbd>
             </label>
-            <select id="paymentAccountSelect" onchange="markEditorDirty()" class="w-full h-8 px-2.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 font-medium">
+            <select id="paymentAccountSelect" onchange="markEditorDirty()" class="w-full h-10 md:h-8 px-2.5 text-base md:text-xs bg-white border border-slate-300 rounded-md text-slate-800 font-medium">
               <option value="">— Select —</option>
               <option value="Cash">Cash</option>
               <option value="Bank Transfer">Bank Transfer</option>
@@ -436,13 +446,12 @@
               <option value="Cheque">Cheque</option>
               <option value="Credit / Receivable">Credit / Receivable</option>
             </select>
-            <p id="creditNotice" class="hidden mt-1 text-[11px] text-amber-700 font-medium">
+            <p id="creditNotice" class="hidden mt-1 text-xs md:text-[11px] text-amber-700 font-medium">
               Credit Sale enabled — Payment Account set to Credit / Receivable.
             </p>
           </div>
 
-          <!-- Right: Compact Summary Block -->
-          <div class="w-full md:w-72 bg-white border border-slate-200 rounded-md p-2.5 space-y-1.5">
+          <div class="w-full md:w-72 bg-white border border-slate-200 rounded-md p-3 md:p-2.5 space-y-2 md:space-y-1.5">
             <div class="flex items-center justify-between text-xs text-slate-600">
               <span>Sub Total</span>
               <span id="subTotalDisplay" class="font-mono font-semibold text-slate-800">0.000</span>
@@ -451,10 +460,10 @@
             <div class="flex items-center justify-between text-xs text-slate-600">
               <label for="discountInput" class="inline-flex items-center gap-1 cursor-pointer">
                 <span>Discount</span>
-                <kbd class="font-mono text-[10px] px-1 bg-slate-100 border border-slate-200 text-slate-500 rounded">F7</kbd>
+                <kbd class="hidden md:inline-block font-mono text-[10px] px-1 bg-slate-100 border border-slate-200 text-slate-500 rounded">F7</kbd>
               </label>
               <input type="number" id="discountInput" value="0" min="0" step="0.001" oninput="recalculateTotals(); markEditorDirty();"
-                class="w-24 h-6 px-2 text-right font-mono text-xs bg-slate-50 border border-slate-300 rounded text-slate-800" />
+                class="w-28 md:w-24 h-8 md:h-6 px-2 text-right font-mono text-sm md:text-xs bg-slate-50 border border-slate-300 rounded text-slate-800" />
             </div>
 
             <div class="flex items-center justify-between text-xs text-slate-600">
@@ -462,9 +471,9 @@
               <span id="taxTotalDisplay" class="font-mono font-semibold text-slate-800">0.000</span>
             </div>
 
-            <div class="pt-1.5 border-t border-slate-200 flex items-center justify-between">
+            <div class="pt-2 md:pt-1.5 border-t border-slate-200 flex items-center justify-between">
               <span class="text-sm font-bold text-slate-900">Total</span>
-              <span id="grandTotalDisplay" class="font-mono text-base font-bold text-blue-700">0.000</span>
+              <span id="grandTotalDisplay" class="font-mono text-lg md:text-base font-bold text-blue-700">0.000</span>
             </div>
           </div>
 
@@ -475,13 +484,38 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PINNED BOTTOM CONTEXT-AWARE FUNCTION KEY SHORTCUT BAR                 -->
+  <!-- MOBILE THUMB ACTION BAR (VISIBLE ONLY ON MOBILE < md, NO F-KEYS)      -->
   <!-- ===================================================================== -->
-  <footer class="no-print fixed bottom-0 inset-x-0 z-40 bg-slate-900 text-slate-200 border-t border-slate-700 shadow-lg">
+  <div class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(15,23,42,0.06)] px-3 py-2">
+    <div id="mobileListBottomBar" class="flex items-center gap-2">
+      <button type="button" onclick="openInvoiceEditor(null)" class="w-full h-10 rounded-lg bg-blue-600 active:bg-blue-700 text-white font-semibold text-sm shadow-xs flex items-center justify-center gap-1.5">
+        <span>+ New Invoice</span>
+      </button>
+    </div>
+
+    <div id="mobileEditorBottomBar" class="hidden grid grid-cols-12 gap-1.5">
+      <button type="button" onclick="attemptGoBackToInvoices()" class="col-span-3 h-10 rounded-lg bg-slate-100 active:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-300 flex items-center justify-center">
+        &larr; Back
+      </button>
+      <button type="button" onclick="addServiceRow(true)" class="col-span-2 h-10 rounded-lg bg-blue-50 active:bg-blue-100 text-blue-700 font-semibold text-xs border border-blue-200 flex items-center justify-center">
+        +Svc
+      </button>
+      <button type="button" onclick="addPartRow(true)" class="col-span-2 h-10 rounded-lg bg-emerald-50 active:bg-emerald-100 text-emerald-700 font-semibold text-xs border border-emerald-200 flex items-center justify-center">
+        +Part
+      </button>
+      <button type="button" id="mobileSaveInvoiceBtn" onclick="saveInvoiceToFirestore()" class="col-span-5 h-10 rounded-lg bg-blue-600 active:bg-blue-700 text-white font-semibold text-xs shadow-xs flex items-center justify-center">
+        Save Invoice
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DESKTOP PINNED FUNCTION KEY SHORTCUT BAR (HIDDEN ON MOBILE)           -->
+  <!-- ===================================================================== -->
+  <footer class="no-print hidden md:block fixed bottom-0 inset-x-0 z-40 bg-slate-900 text-slate-200 border-t border-slate-700 shadow-lg">
     <div class="max-w-6xl mx-auto px-2 py-1.5 flex items-center justify-center overflow-x-auto">
 
-      <!-- BAR A: INVOICES LIST SHORTCUTS -->
-      <div id="listShortcutBar" class="flex items-center gap-1.5 sm:gap-2">
+      <div id="listShortcutBar" class="flex items-center gap-2">
         <button type="button" data-fkey="F1" onclick="triggerShortcut('F1')" class="fkey-btn group flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] whitespace-nowrap transition">
           <kbd class="font-mono text-[10px] font-bold px-1 rounded bg-slate-700 text-amber-300 group-hover:bg-blue-600 group-hover:text-white">F1</kbd>
           <span>Search</span>
@@ -513,8 +547,7 @@
         </button>
       </div>
 
-      <!-- BAR B: INVOICE EDITOR SHORTCUTS -->
-      <div id="editorShortcutBar" class="hidden flex items-center gap-1 sm:gap-1.5">
+      <div id="editorShortcutBar" class="hidden flex items-center gap-1.5">
         <button type="button" data-fkey="Escape" onclick="triggerShortcut('Escape')" class="fkey-btn group flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] whitespace-nowrap transition">
           <kbd class="font-mono text-[10px] font-bold px-1 rounded bg-slate-700 text-rose-300">Esc</kbd>
           <span>&larr; Invoices</span>
@@ -580,75 +613,72 @@
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: QUICK NEW CUSTOMER MODAL (F2 -> FIRESTORE 'customers')       -->
+  <!-- MODALS (CUSTOMER, CATALOG PART, CONFIRM, PRINT PREVIEW)               -->
   <!-- ===================================================================== -->
-  <div id="customerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-md overflow-hidden" role="dialog" aria-modal="true">
-      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-900">Quick Add Customer (Firestore Sync)</h3>
-        <button type="button" onclick="closeCustomerModal()" class="text-slate-400 hover:text-slate-700 text-base font-bold px-1">&times;</button>
+  <div id="customerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-xl sm:rounded-lg border border-slate-200 shadow-xl w-full max-w-md overflow-hidden" role="dialog" aria-modal="true">
+      <div class="px-4 py-3 sm:py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Quick Add Customer</h3>
+        <button type="button" onclick="closeCustomerModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-1">&times;</button>
       </div>
       <form id="newCustomerForm" onsubmit="saveNewCustomerToFirestore(event)" class="p-4 space-y-3">
         <div>
           <label for="newCustName" class="block text-xs font-semibold text-slate-700 mb-1">Customer / Company Name <span class="text-red-500">*</span></label>
           <input type="text" id="newCustName" required placeholder="e.g. Horizon Trading LLC"
-            class="w-full h-8 px-2.5 text-xs border border-slate-300 rounded-md" />
+            class="w-full h-10 md:h-8 px-2.5 text-base md:text-xs border border-slate-300 rounded-md" />
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label for="newCustPhone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
-            <input type="text" id="newCustPhone" placeholder="+968 9XXX XXXX"
-              class="w-full h-8 px-2.5 text-xs border border-slate-300 rounded-md" />
+            <input type="tel" id="newCustPhone" placeholder="+968 9XXX XXXX"
+              class="w-full h-10 md:h-8 px-2.5 text-base md:text-xs border border-slate-300 rounded-md" />
           </div>
           <div>
             <label for="newCustTaxId" class="block text-xs font-semibold text-slate-700 mb-1">Tax / VAT ID</label>
             <input type="text" id="newCustTaxId" placeholder="OM1100XXXX"
-              class="w-full h-8 px-2.5 text-xs border border-slate-300 rounded-md" />
+              class="w-full h-10 md:h-8 px-2.5 text-base md:text-xs border border-slate-300 rounded-md" />
           </div>
         </div>
         <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-          <button type="button" onclick="closeCustomerModal()" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
-            Cancel (Esc)
+          <button type="button" onclick="closeCustomerModal()" class="px-4 py-2 md:px-3 md:py-1.5 rounded-md text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+            Cancel
           </button>
-          <button type="submit" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700">
-            Save &amp; Select (Enter)
+          <button type="submit" class="px-4 py-2 md:px-3.5 md:py-1.5 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700">
+            Save &amp; Select
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 2: QUICK ADD CATALOG PART MODAL (FIRESTORE 'parts')             -->
-  <!-- ===================================================================== -->
-  <div id="partCatalogModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-md overflow-hidden" role="dialog" aria-modal="true">
-      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+  <div id="partCatalogModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-xl sm:rounded-lg border border-slate-200 shadow-xl w-full max-w-md overflow-hidden" role="dialog" aria-modal="true">
+      <div class="px-4 py-3 sm:py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-sm font-bold text-slate-900">Add Inventory Part to Catalog</h3>
-        <button type="button" onclick="closeQuickPartModal()" class="text-slate-400 hover:text-slate-700 text-base font-bold px-1">&times;</button>
+        <button type="button" onclick="closeQuickPartModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-1">&times;</button>
       </div>
       <form id="newPartForm" onsubmit="saveNewPartToFirestore(event)" class="p-4 space-y-3">
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label for="newPartCode" class="block text-xs font-semibold text-slate-700 mb-1">Part Code <span class="text-red-500">*</span></label>
             <input type="text" id="newPartCode" required placeholder="PRT-006"
-              class="w-full h-8 px-2.5 text-xs font-mono border border-slate-300 rounded-md" />
+              class="w-full h-10 md:h-8 px-2.5 text-base md:text-xs font-mono border border-slate-300 rounded-md" />
           </div>
           <div class="col-span-2">
             <label for="newPartName" class="block text-xs font-semibold text-slate-700 mb-1">Part Name <span class="text-red-500">*</span></label>
             <input type="text" id="newPartName" required placeholder="e.g. Thermal Paste Pro"
-              class="w-full h-8 px-2.5 text-xs border border-slate-300 rounded-md" />
+              class="w-full h-10 md:h-8 px-2.5 text-base md:text-xs border border-slate-300 rounded-md" />
           </div>
         </div>
         <div>
           <label for="newPartDesc" class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
           <input type="text" id="newPartDesc" placeholder="Short specification"
-            class="w-full h-8 px-2.5 text-xs border border-slate-300 rounded-md" />
+            class="w-full h-10 md:h-8 px-2.5 text-base md:text-xs border border-slate-300 rounded-md" />
         </div>
-        <div class="grid grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
             <label for="newPartUom" class="block text-xs font-semibold text-slate-700 mb-1">UOM</label>
-            <select id="newPartUom" class="w-full h-8 px-2 text-xs border border-slate-300 rounded-md">
+            <select id="newPartUom" class="w-full h-10 md:h-8 px-2 text-base md:text-xs border border-slate-300 rounded-md">
               <option value="PCS">PCS</option>
               <option value="SET">SET</option>
               <option value="BOX">BOX</option>
@@ -659,24 +689,24 @@
           <div>
             <label for="newPartPrice" class="block text-xs font-semibold text-slate-700 mb-1">Price <span class="text-red-500">*</span></label>
             <input type="number" id="newPartPrice" required step="0.001" min="0" value="0.000"
-              class="w-full h-8 px-2 text-right font-mono text-xs border border-slate-300 rounded-md" />
+              class="w-full h-10 md:h-8 px-2 text-right font-mono text-base md:text-xs border border-slate-300 rounded-md" />
           </div>
           <div>
             <label for="newPartTax" class="block text-xs font-semibold text-slate-700 mb-1">Tax %</label>
             <input type="number" id="newPartTax" step="0.1" min="0" value="5"
-              class="w-full h-8 px-2 text-right font-mono text-xs border border-slate-300 rounded-md" />
+              class="w-full h-10 md:h-8 px-2 text-right font-mono text-base md:text-xs border border-slate-300 rounded-md" />
           </div>
           <div>
             <label for="newPartStock" class="block text-xs font-semibold text-slate-700 mb-1">Stock</label>
             <input type="number" id="newPartStock" step="1" min="0" value="10"
-              class="w-full h-8 px-2 text-right font-mono text-xs border border-slate-300 rounded-md" />
+              class="w-full h-10 md:h-8 px-2 text-right font-mono text-base md:text-xs border border-slate-300 rounded-md" />
           </div>
         </div>
         <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-          <button type="button" onclick="closeQuickPartModal()" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
-            Cancel (Esc)
+          <button type="button" onclick="closeQuickPartModal()" class="px-4 py-2 md:px-3 md:py-1.5 rounded-md text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+            Cancel
           </button>
-          <button type="submit" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">
+          <button type="submit" class="px-4 py-2 md:px-3.5 md:py-1.5 rounded-md text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">
             Save Part
           </button>
         </div>
@@ -684,9 +714,6 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: CONFIRMATION DIALOG (Replaces confirm() & alert())           -->
-  <!-- ===================================================================== -->
   <div id="confirmDialogModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden" role="dialog" aria-modal="true">
       <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
@@ -695,46 +722,37 @@
       <div class="p-4">
         <p id="confirmDialogMessage" class="text-xs text-slate-600 leading-relaxed"></p>
         <div class="mt-4 flex items-center justify-end gap-2">
-          <button type="button" id="confirmCancelBtn" onclick="closeConfirmDialog()" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">
-            Cancel (Esc)
+          <button type="button" id="confirmCancelBtn" onclick="closeConfirmDialog()" class="px-4 py-2 md:px-3 md:py-1.5 rounded-md text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">
+            Cancel
           </button>
-          <button type="button" id="confirmProceedBtn" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700">
-            Confirm (Enter)
+          <button type="button" id="confirmProceedBtn" class="px-4 py-2 md:px-3.5 md:py-1.5 rounded-md text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700">
+            Confirm
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: A4 PRINT / RECEIPT PREVIEW MODAL (F11)                       -->
-  <!-- ===================================================================== -->
-  <div id="printPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  <div id="printPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
     <div class="bg-white rounded-lg border border-slate-300 shadow-2xl w-full max-w-3xl overflow-hidden my-auto">
       <div class="no-print px-4 py-2.5 bg-slate-800 text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold">A4 Tax Invoice Preview</span>
-          <span class="text-[11px] text-slate-300">(Press <kbd class="font-mono text-[10px] px-1 bg-slate-700 rounded">Enter</kbd> to Print, <kbd class="font-mono text-[10px] px-1 bg-slate-700 rounded">Esc</kbd> to Close)</span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="triggerBrowserPrintBtn" onclick="window.print()" class="px-3 py-1 rounded bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">
+          <button type="button" id="triggerBrowserPrintBtn" onclick="window.print()" class="px-3 py-1.5 md:py-1 rounded bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">
             Print Now
           </button>
-          <button type="button" onclick="closePrintPreviewModal()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200">
-            Close (Esc)
+          <button type="button" onclick="closePrintPreviewModal()" class="px-3 py-1.5 md:px-2.5 md:py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200">
+            Close
           </button>
         </div>
       </div>
-
-      <!-- Printable A4 Sheet -->
-      <div id="printArea" class="p-6 sm:p-8 bg-white text-slate-900">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="printArea" class="p-4 sm:p-8 bg-white text-slate-900 overflow-x-auto"></div>
     </div>
   </div>
 
-  <!-- TOAST CONTAINER -->
-  <div id="toastContainer" class="no-print fixed top-3 right-3 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="no-print fixed top-3 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ===================================================================== -->
   <!-- FIREBASE v10.14.1 MODULAR SDK & REAL-TIME APPLICATION LOGIC           -->
@@ -752,7 +770,6 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    // Exact Firebase Configuration
     const firebaseConfig = {
       apiKey: "AIzaSyCDJdID_LnXcR9aqUmtVOrAk6MwBQTPiUw",
       authDomain: "bitpro-sale.firebaseapp.com",
@@ -769,15 +786,24 @@
     // =========================================================================
     // GLOBAL APPLICATION STATE
     // =========================================================================
-    let activeView = 'list'; // 'list' | 'editor'
+    let activeView = 'list';
     let invoicesList = [];
     let customersList = [];
     let partsCatalog = [];
 
-    let listFilter = 'all'; // 'all' | 'paid' | 'credit'
+    const DEFAULT_SERVICES = [
+      { code: 'SRV-01', name: 'Screen Replacement Labour', price: 12.000, tax: 5 },
+      { code: 'SRV-02', name: 'Battery Replacement Labour', price: 6.000, tax: 5 },
+      { code: 'SRV-03', name: 'System Diagnostics & Checkup', price: 5.000, tax: 5 },
+      { code: 'SRV-04', name: 'Charging Port Repair', price: 9.500, tax: 5 },
+      { code: 'SRV-05', name: 'Software & OS Setup', price: 7.000, tax: 5 },
+      { code: 'SRV-06', name: 'General Inspection & Service', price: 8.000, tax: 5 }
+    ];
+
+    let listFilter = 'all';
     let selectedListIndex = 0;
 
-    let editingInvoiceId = null; // null = create mode, string = Firestore doc ID
+    let editingInvoiceId = null;
     let editorDirty = false;
     let partsSeededAttempted = false;
     let confirmCallback = null;
@@ -792,21 +818,41 @@
       { code: 'CBL-05', name: 'Braided Data Cable 2M', desc: 'Heavy-Duty Sync & Charge Cable', uom: 'PCS', price: 3.500, tax: 5, stock: 65 }
     ];
 
+    // Combined service catalog: default services + any custom services used in past invoices
+    function getServiceCatalog() {
+      const map = new Map();
+      DEFAULT_SERVICES.forEach((s) => map.set(s.name.toLowerCase(), { ...s }));
+      invoicesList.forEach((inv) => {
+        (inv.services || []).forEach((s) => {
+          const name = (s.desc || '').trim();
+          if (!name) return;
+          const key = name.toLowerCase();
+          if (!map.has(key)) {
+            map.set(key, {
+              code: 'CUSTOM',
+              name,
+              price: Number(s.price) || 0,
+              tax: Number(s.tax) || 0
+            });
+          }
+        });
+      });
+      return Array.from(map.values());
+    }
+
     // =========================================================================
     // 1. REAL-TIME FIRESTORE LISTENERS (onSnapshot)
     // =========================================================================
     function initFirestoreListeners() {
-      // A. Listen to 'invoices' collection
       onSnapshot(
         collection(db, 'invoices'),
         (snapshot) => {
-          setSyncStatus('live', `Live Sync (${snapshot.size})`);
+          setSyncStatus('live', `Live (${snapshot.size})`);
           invoicesList = snapshot.docs.map((d) => ({
             id: d.id,
             ...d.data()
           }));
 
-          // Sort newest first by createdAt / invoiceNumber
           invoicesList.sort((a, b) => {
             const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.updatedAtMs || 0);
             const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.updatedAtMs || 0);
@@ -819,12 +865,11 @@
         },
         (error) => {
           console.error('Firestore invoices listener error:', error);
-          setSyncStatus('error', 'Firestore Error / Check Rules');
+          setSyncStatus('error', 'Sync Error');
           showToast(`Firestore sync issue: ${error.message}`, 'amber');
         }
       );
 
-      // B. Listen to 'customers' collection
       onSnapshot(
         collection(db, 'customers'),
         (snapshot) => {
@@ -840,7 +885,6 @@
         }
       );
 
-      // C. Listen to 'parts' collection (auto-seed starter parts if empty)
       onSnapshot(
         collection(db, 'parts'),
         async (snapshot) => {
@@ -853,7 +897,6 @@
                   createdAt: serverTimestamp()
                 });
               }
-              showToast('Seeded starter parts catalog in Firestore.', 'blue');
             } catch (seedErr) {
               console.warn('Could not auto-seed parts:', seedErr.message);
             }
@@ -865,7 +908,7 @@
             ...d.data()
           }));
           partsCatalog.sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')));
-          refreshPartsDatalistAndSelects();
+          refreshPartsDatalist();
         },
         (error) => {
           console.error('Firestore parts listener error:', error);
@@ -943,9 +986,9 @@
       selectedListIndex = 0;
       document.querySelectorAll('.filter-pill').forEach((btn) => {
         if (btn.dataset.filter === filterVal) {
-          btn.className = 'filter-pill px-2.5 py-1 rounded text-xs font-semibold bg-white text-slate-900 shadow-2xs transition';
+          btn.className = 'filter-pill px-3 py-1.5 md:py-1 rounded text-xs font-semibold bg-white text-slate-900 shadow-2xs transition text-center';
         } else {
-          btn.className = 'filter-pill px-2.5 py-1 rounded text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+          btn.className = 'filter-pill px-3 py-1.5 md:py-1 rounded text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center';
         }
       });
       renderInvoicesList();
@@ -953,6 +996,7 @@
 
     window.renderInvoicesList = function () {
       const tbody = document.getElementById('invoicesListBody');
+      const mobileContainer = document.getElementById('mobileInvoicesCards');
       const filtered = getFilteredInvoices();
 
       if (selectedListIndex >= filtered.length) {
@@ -964,12 +1008,17 @@
           <tr>
             <td colspan="8" class="py-10 text-center">
               <p class="text-xs font-semibold text-slate-600 mb-1">No invoices found</p>
-              <p class="text-[11px] text-slate-400 mb-3">Press <kbd class="font-mono px-1 bg-slate-100 border rounded">F2</kbd> to create your first real-time invoice.</p>
-              <button type="button" onclick="openInvoiceEditor(null)" class="px-3 py-1.5 rounded-md bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
-                + New Invoice (F2)
+              <button type="button" onclick="openInvoiceEditor(null)" class="mt-2 px-3 py-1.5 rounded-md bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
+                + New Invoice
               </button>
             </td>
           </tr>
+        `;
+        mobileContainer.innerHTML = `
+          <div class="bg-white rounded-lg border border-slate-200 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-700 mb-1">No invoices found</p>
+            <p class="text-xs text-slate-400">Tap "+ New Invoice" below to create one.</p>
+          </div>
         `;
         return;
       }
@@ -1000,14 +1049,57 @@
                 <button type="button" onclick="openInvoiceEditor('${inv.id}')" title="Edit Invoice" class="p-1 rounded text-slate-500 hover:text-blue-600 hover:bg-blue-100/70">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
-                <button type="button" onclick="openPrintPreviewById('${inv.id}')" title="Print Invoice (F11)" class="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-200/70">
+                <button type="button" onclick="openPrintPreviewById('${inv.id}')" title="Print Invoice" class="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-200/70">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
                 </button>
-                <button type="button" onclick="requestDeleteInvoiceById('${inv.id}')" title="Delete Invoice (Del)" class="p-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-100/70">
+                <button type="button" onclick="requestDeleteInvoiceById('${inv.id}')" title="Delete Invoice" class="p-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-100/70">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                 </button>
               </td>
             </tr>
+          `;
+        })
+        .join('');
+
+      mobileContainer.innerHTML = filtered
+        .map((inv, idx) => {
+          const statusBadge = inv.isCredit
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Credit</span>`
+            : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Paid &bull; ${escapeHtml(inv.paymentAccount || 'Cash')}</span>`;
+
+          const itemCount = (inv.services?.length || 0) + (inv.parts?.length || 0);
+
+          return `
+            <div onclick="selectAndOpenInvoice(${idx})" class="bg-white rounded-lg border border-slate-200 p-3 shadow-2xs active:bg-slate-50 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-bold text-blue-700">${escapeHtml(inv.invoiceNumber || 'INV-DRAFT')}</span>
+                    <span class="font-mono text-[11px] text-slate-400">${escapeHtml(inv.invoiceDate || '')}</span>
+                  </div>
+                  <div class="text-sm font-semibold text-slate-900 mt-0.5">${escapeHtml(inv.customerName || 'Walk-in / No customer')}</div>
+                </div>
+                <div class="text-right">
+                  <div class="font-mono text-sm font-bold text-slate-900">${Number(inv.grandTotal || 0).toFixed(3)}</div>
+                  <div class="mt-0.5">${statusBadge}</div>
+                </div>
+              </div>
+
+              <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                  <span>${itemCount} item${itemCount === 1 ? '' : 's'}</span>
+                  ${inv.jobCard ? `<span class="font-mono text-[11px] px-1.5 py-0.5 bg-slate-100 rounded text-slate-600">${escapeHtml(inv.jobCard)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                  <button type="button" onclick="openPrintPreviewById('${inv.id}')" class="p-1.5 rounded-md text-slate-600 bg-slate-100 active:bg-slate-200" title="Print">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                  </button>
+                  <button type="button" onclick="requestDeleteInvoiceById('${inv.id}')" class="p-1.5 rounded-md text-rose-600 bg-rose-50 active:bg-rose-100" title="Delete">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
           `;
         })
         .join('');
@@ -1049,7 +1141,7 @@
       if (!inv) return;
       openConfirmDialog(
         'Delete Invoice',
-        `Are you sure you want to permanently delete ${inv.invoiceNumber} (${inv.customerName})? This will sync immediately across all connected devices.`,
+        `Are you sure you want to permanently delete ${inv.invoiceNumber} (${inv.customerName})?`,
         async () => {
           try {
             await deleteDoc(doc(db, 'invoices', docId));
@@ -1062,7 +1154,7 @@
     };
 
     // =========================================================================
-    // 3. VIEW SWITCHING (INVOICES LIST <-> INVOICE ENTRY/EDIT SCREEN)
+    // 3. VIEW SWITCHING
     // =========================================================================
     function switchView(viewName) {
       activeView = viewName;
@@ -1070,17 +1162,24 @@
       const editorView = document.getElementById('invoiceEditorView');
       const listBar = document.getElementById('listShortcutBar');
       const editorBar = document.getElementById('editorShortcutBar');
+      const mobileListBar = document.getElementById('mobileListBottomBar');
+      const mobileEditorBar = document.getElementById('mobileEditorBottomBar');
 
       if (viewName === 'editor') {
         listView.classList.add('hidden');
         editorView.classList.remove('hidden');
         listBar.classList.add('hidden');
         editorBar.classList.remove('hidden');
+        mobileListBar.classList.add('hidden');
+        mobileEditorBar.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
       } else {
         editorView.classList.add('hidden');
         listView.classList.remove('hidden');
         editorBar.classList.add('hidden');
         listBar.classList.remove('hidden');
+        mobileEditorBar.classList.add('hidden');
+        mobileListBar.classList.remove('hidden');
         renderInvoicesList();
       }
     }
@@ -1107,12 +1206,11 @@
       partsBody.innerHTML = '';
 
       if (!docId) {
-        // CREATE MODE
         const nextNum = generateNextInvoiceNumber();
         document.getElementById('editorPageTitle').textContent = 'New Invoice';
         document.getElementById('invoiceNumberBadge').textContent = nextNum;
         document.getElementById('editorModeBadge').textContent = 'Create Mode';
-        document.getElementById('editorModeBadge').className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200';
+        document.getElementById('editorModeBadge').className = 'hidden lg:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200';
 
         document.getElementById('customerSelect').value = 'walk-in';
         document.getElementById('jobCardInput').value = '';
@@ -1127,7 +1225,6 @@
         addPartRow(false);
         recalculateTotals();
       } else {
-        // EDIT MODE
         const inv = invoicesList.find((x) => x.id === docId);
         if (!inv) {
           showToast('Invoice not found.', 'amber');
@@ -1137,7 +1234,7 @@
         document.getElementById('editorPageTitle').textContent = 'Edit Invoice';
         document.getElementById('invoiceNumberBadge').textContent = inv.invoiceNumber || 'INV-EDIT';
         document.getElementById('editorModeBadge').textContent = 'Editing Live Doc';
-        document.getElementById('editorModeBadge').className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        document.getElementById('editorModeBadge').className = 'hidden lg:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200';
 
         renderCustomerDropdown();
         document.getElementById('customerSelect').value = inv.customerId || 'walk-in';
@@ -1159,7 +1256,9 @@
       }
 
       switchView('editor');
-      setTimeout(() => document.getElementById('customerSelect').focus(), 20);
+      if (window.innerWidth >= 768) {
+        setTimeout(() => document.getElementById('customerSelect').focus(), 20);
+      }
     };
 
     window.attemptGoBackToInvoices = function () {
@@ -1202,36 +1301,226 @@
       }
     }
 
-    function refreshPartsDatalistAndSelects() {
+    function refreshPartsDatalist() {
       const datalist = document.getElementById('partsCatalogList');
       datalist.innerHTML = partsCatalog
         .map((p) => `<option value="${escapeHtml(p.code)} - ${escapeHtml(p.name)}"></option>`)
         .join('');
-
-      // Update any open part dropdowns while preserving their current selection
-      document.querySelectorAll('#partsBody select[data-field="partId"]').forEach((sel) => {
-        const prev = sel.value;
-        sel.innerHTML = buildPartOptionsHtml(prev);
-      });
-    }
-
-    function buildPartOptionsHtml(selectedId = '') {
-      return [
-        `<option value="">— Select Part —</option>`,
-        ...partsCatalog.map((p) => {
-          const sel = p.id === selectedId ? 'selected' : '';
-          return `<option value="${p.id}" ${sel}>${escapeHtml(p.code)} — ${escapeHtml(p.name)}</option>`;
-        })
-      ].join('');
     }
 
     // =========================================================================
-    // 5. SERVICES & PARTS LINE-ITEM ROWS
+    // 5. SEARCHABLE SELECT COMBOBOX ENGINE (FOR BOTH SERVICE & PART)
+    // =========================================================================
+    function createSearchableCombobox({
+      wrapper,
+      placeholder,
+      initialText = '',
+      allowCustomText = false,
+      getItems, // returns array of { id, primary, secondary, metaRight, raw }
+      onSelectItem,
+      onChangeText
+    }) {
+      wrapper.innerHTML = `
+        <div class="relative w-full combobox-root">
+          <div class="relative flex items-center">
+            <input type="text" data-role="combo-input" value="${escapeHtml(initialText)}"
+              placeholder="${escapeHtml(placeholder)}" autocomplete="off"
+              class="w-full h-9 md:h-7 pl-2.5 pr-7 text-base md:text-xs bg-white border border-slate-300 rounded text-slate-800 placeholder:text-slate-400" />
+            <button type="button" tabindex="-1" data-role="combo-toggle" title="Toggle dropdown"
+              class="absolute inset-y-0 right-0 px-2 flex items-center text-slate-400 hover:text-slate-700">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+          </div>
+          <div data-role="combo-menu"
+            class="hidden fixed md:absolute left-3 right-3 md:left-0 md:right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-blue-400 rounded-md shadow-xl z-50 divide-y divide-slate-100">
+          </div>
+        </div>
+      `;
+
+      const root = wrapper.querySelector('.combobox-root');
+      const input = wrapper.querySelector('[data-role="combo-input"]');
+      const toggleBtn = wrapper.querySelector('[data-role="combo-toggle"]');
+      const menu = wrapper.querySelector('[data-role="combo-menu"]');
+
+      let filteredItems = [];
+      let activeIndex = 0;
+      let isOpen = false;
+
+      function positionMobileMenuIfNeeded() {
+        if (window.innerWidth < 768) {
+          const rect = input.getBoundingClientRect();
+          menu.style.top = `${rect.bottom + 4}px`;
+          menu.style.left = '12px';
+          menu.style.right = '12px';
+        } else {
+          menu.style.top = '';
+          menu.style.left = '0px';
+          menu.style.right = '0px';
+        }
+      }
+
+      function renderMenu() {
+        const q = input.value.trim().toLowerCase();
+        const all = getItems();
+        filteredItems = q
+          ? all.filter(
+              (it) =>
+                String(it.primary || '').toLowerCase().includes(q) ||
+                String(it.secondary || '').toLowerCase().includes(q) ||
+                String(it.searchText || '').toLowerCase().includes(q)
+            )
+          : all;
+
+        if (activeIndex >= filteredItems.length) {
+          activeIndex = 0;
+        }
+
+        if (filteredItems.length === 0) {
+          menu.innerHTML = allowCustomText
+            ? `<div class="px-3 py-2 text-xs text-slate-500">Custom service: <span class="font-semibold text-slate-800">"${escapeHtml(input.value)}"</span></div>`
+            : `<div class="px-3 py-2 text-xs text-slate-400">No matching parts found</div>`;
+          return;
+        }
+
+        menu.innerHTML = filteredItems
+          .map((item, idx) => {
+            const hi = idx === activeIndex ? 'bg-blue-50 text-blue-900' : 'hover:bg-slate-50 text-slate-800';
+            return `
+              <button type="button" data-cidx="${idx}"
+                class="w-full px-2.5 py-2 md:py-1.5 text-left flex items-center justify-between gap-2 ${hi} transition">
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold truncate">${escapeHtml(item.primary)}</div>
+                  ${item.secondary ? `<div class="text-[10px] text-slate-500 truncate">${escapeHtml(item.secondary)}</div>` : ''}
+                </div>
+                ${item.metaRight ? `<span class="shrink-0 font-mono text-[11px] font-semibold text-slate-600">${escapeHtml(item.metaRight)}</span>` : ''}
+              </button>
+            `;
+          })
+          .join('');
+
+        menu.querySelectorAll('[data-cidx]').forEach((btn) => {
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault(); // prevent blur before selection
+            const i = parseInt(btn.dataset.cidx, 10);
+            chooseItem(filteredItems[i]);
+          });
+        });
+      }
+
+      function openMenu() {
+        isOpen = true;
+        activeIndex = 0;
+        positionMobileMenuIfNeeded();
+        renderMenu();
+        menu.classList.remove('hidden');
+      }
+
+      function closeMenu() {
+        isOpen = false;
+        menu.classList.add('hidden');
+      }
+
+      function chooseItem(item) {
+        if (!item) return;
+        input.value = item.displayValue ?? item.primary;
+        closeMenu();
+        onSelectItem(item);
+        markEditorDirty();
+      }
+
+      input.addEventListener('focus', () => {
+        openMenu();
+      });
+
+      input.addEventListener('input', () => {
+        if (!isOpen) openMenu();
+        else renderMenu();
+        if (onChangeText) onChangeText(input.value);
+        markEditorDirty();
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        if (isOpen) closeMenu();
+        else {
+          input.focus();
+          openMenu();
+        }
+      });
+
+      input.addEventListener('blur', () => {
+        setTimeout(() => closeMenu(), 120);
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!isOpen) {
+            openMenu();
+          } else if (filteredItems.length > 0) {
+            activeIndex = (activeIndex + 1) % filteredItems.length;
+            renderMenu();
+          }
+          return;
+        }
+
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!isOpen) {
+            openMenu();
+          } else if (filteredItems.length > 0) {
+            activeIndex = (activeIndex - 1 + filteredItems.length) % filteredItems.length;
+            renderMenu();
+          }
+          return;
+        }
+
+        if (e.key === 'Escape' && isOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeMenu();
+          return;
+        }
+
+        if (e.key === 'Enter') {
+          if (isOpen && filteredItems.length > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            chooseItem(filteredItems[activeIndex]);
+            // Move focus to Qty input in same row
+            const tr = root.closest('tr');
+            const qtyInp = tr?.querySelector('[data-field="qty"]');
+            if (qtyInp) {
+              qtyInp.focus();
+              if (qtyInp.select) qtyInp.select();
+            }
+          }
+        }
+      });
+
+      return {
+        setValue(val) {
+          input.value = val ?? '';
+        },
+        getValue() {
+          return input.value;
+        },
+        focus() {
+          input.focus();
+        }
+      };
+    }
+
+    // =========================================================================
+    // 6. SERVICES & PARTS LINE-ITEM ROWS (WITH SEARCHABLE SELECT BOXES)
     // =========================================================================
     window.addServiceRow = function (shouldFocus = true, prefill = null) {
       const tbody = document.getElementById('servicesBody');
       const tr = document.createElement('tr');
-      tr.className = 'hover:bg-blue-50/30 transition-colors';
+      tr.className = 'block md:table-row bg-slate-50/70 md:bg-white border border-slate-200 md:border-0 rounded-lg p-2.5 md:p-0 hover:bg-blue-50/30 transition-colors';
 
       const descVal = prefill ? (prefill.desc || '') : '';
       const qtyVal = prefill ? (prefill.qty ?? 1) : 1;
@@ -1239,28 +1528,43 @@
       const taxVal = prefill ? (prefill.tax ?? 0) : 0;
 
       tr.innerHTML = `
-        <td class="p-1">
-          <input type="text" data-field="desc" value="${escapeHtml(descVal)}" placeholder="e.g. Screen replacement"
-            oninput="markEditorDirty()"
-            class="w-full h-7 px-2 text-xs bg-white border border-slate-300 rounded text-slate-800" />
+        <td class="block md:table-cell md:p-1 mb-2 md:mb-0">
+          <div class="flex items-center justify-between md:hidden mb-1">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Search / Select Service</span>
+            <button type="button" onclick="deleteLineRow(this, 'services')" class="text-xs font-semibold text-rose-600 px-1.5 py-0.5 rounded bg-rose-50">
+              Remove
+            </button>
+          </div>
+          <div data-role="service-combo-host"></div>
         </td>
-        <td class="p-1">
+
+        <td class="inline-block w-[31%] md:w-auto md:table-cell md:p-1 pr-1.5 md:pr-1 align-top">
+          <label class="block md:hidden text-[10px] font-semibold text-slate-500 mb-0.5">Qty</label>
           <input type="number" data-field="qty" value="${qtyVal}" min="0" step="0.01"
             oninput="updateRowTotal(this); markEditorDirty();"
-            class="w-full h-7 px-2 text-right font-mono text-xs bg-white border border-slate-300 rounded text-slate-800" />
+            class="w-full h-9 md:h-7 px-2 text-right font-mono text-base md:text-xs bg-white border border-slate-300 rounded text-slate-800" />
         </td>
-        <td class="p-1">
+
+        <td class="inline-block w-[41%] md:w-auto md:table-cell md:p-1 px-1 md:px-1 align-top">
+          <label class="block md:hidden text-[10px] font-semibold text-slate-500 mb-0.5">Unit Price</label>
           <input type="number" data-field="price" value="${priceVal}" min="0" step="0.001"
             oninput="updateRowTotal(this); markEditorDirty();"
-            class="w-full h-7 px-2 text-right font-mono text-xs bg-white border border-slate-300 rounded text-slate-800" />
+            class="w-full h-9 md:h-7 px-2 text-right font-mono text-base md:text-xs bg-white border border-slate-300 rounded text-slate-800" />
         </td>
-        <td class="p-1">
+
+        <td class="inline-block w-[26%] md:w-auto md:table-cell md:p-1 pl-1.5 md:pl-1 align-top">
+          <label class="block md:hidden text-[10px] font-semibold text-slate-500 mb-0.5">Tax %</label>
           <input type="number" data-field="tax" value="${taxVal}" min="0" max="100" step="0.1"
             oninput="updateRowTotal(this); markEditorDirty();"
-            class="w-full h-7 px-2 text-right font-mono text-xs bg-white border border-slate-300 rounded text-slate-800" />
+            class="w-full h-9 md:h-7 px-2 text-right font-mono text-base md:text-xs bg-white border border-slate-300 rounded text-slate-800" />
         </td>
-        <td class="p-1 text-right font-mono text-xs font-semibold text-slate-800" data-field="total">0.000</td>
-        <td class="p-1 text-center">
+
+        <td class="flex md:table-cell items-center justify-between pt-2 mt-2 border-t border-slate-200/80 md:border-0 md:pt-1 md:mt-0 md:p-1 text-right font-mono text-xs font-semibold text-slate-800">
+          <span class="md:hidden font-sans text-[11px] font-semibold text-slate-500">Line Total</span>
+          <span data-field="total" class="text-sm md:text-xs font-bold md:font-semibold text-slate-900">0.000</span>
+        </td>
+
+        <td class="hidden md:table-cell p-1 text-center">
           <button type="button" onclick="deleteLineRow(this, 'services')" title="Remove row (Ctrl+Backspace)"
             class="w-6 h-6 inline-flex items-center justify-center rounded text-rose-500 hover:bg-rose-50 hover:text-rose-700 font-bold">
             &times;
@@ -1269,13 +1573,37 @@
       `;
 
       tbody.appendChild(tr);
+
+      const comboHost = tr.querySelector('[data-role="service-combo-host"]');
+      const svcCombo = createSearchableCombobox({
+        wrapper: comboHost,
+        placeholder: 'Type or select service...',
+        initialText: descVal,
+        allowCustomText: true,
+        getItems: () =>
+          getServiceCatalog().map((s) => ({
+            id: s.name,
+            primary: s.name,
+            secondary: s.code,
+            metaRight: Number(s.price || 0).toFixed(3),
+            displayValue: s.name,
+            searchText: `${s.code} ${s.name}`,
+            raw: s
+          })),
+        onSelectItem: (item) => {
+          tr.querySelector('[data-field="price"]').value = Number(item.raw.price || 0).toFixed(3);
+          tr.querySelector('[data-field="tax"]').value = Number(item.raw.tax ?? 0);
+          updateRowTotal(tr.querySelector('[data-field="price"]'));
+        }
+      });
+
+      tr._serviceCombo = svcCombo;
+
       attachRowKeyboardNav(tr, 'services');
       updateRowTotal(tr.querySelector('[data-field="qty"]'));
 
       if (shouldFocus) {
-        const descInput = tr.querySelector('[data-field="desc"]');
-        descInput.focus();
-        descInput.select();
+        svcCombo.focus();
       }
       return tr;
     };
@@ -1283,9 +1611,14 @@
     window.addPartRow = function (shouldFocus = true, partItem = null) {
       const tbody = document.getElementById('partsBody');
       const tr = document.createElement('tr');
-      tr.className = 'hover:bg-blue-50/30 transition-colors';
+      tr.className = 'block md:table-row bg-slate-50/70 md:bg-white border border-slate-200 md:border-0 rounded-lg p-2.5 md:p-0 hover:bg-blue-50/30 transition-colors';
 
       const selectedPartId = partItem ? (partItem.partId || partItem.id || '') : '';
+      const matchedPart = selectedPartId ? partsCatalog.find((p) => p.id === selectedPartId) : null;
+      const initialPartLabel = matchedPart
+        ? `${matchedPart.code} — ${matchedPart.name}`
+        : (partItem?.partCode && partItem?.partName ? `${partItem.partCode} — ${partItem.partName}` : '');
+
       const uomOptionsHtml = UOM_OPTIONS.map((u) => {
         const sel = partItem && partItem.uom === u ? 'selected' : '';
         return `<option value="${u === '—' ? '' : u}" ${sel}>${u}</option>`;
@@ -1297,13 +1630,23 @@
       const taxVal = partItem ? (partItem.tax ?? 0) : 0;
 
       tr.innerHTML = `
-        <td class="p-1">
-          <select data-field="partId" onchange="handlePartSelectChange(this); markEditorDirty();"
-            class="w-full h-7 px-1.5 text-xs bg-white border border-slate-300 rounded text-slate-800">
-            ${buildPartOptionsHtml(selectedPartId)}
-          </select>
+        <td class="block md:table-cell md:p-1 mb-2 md:mb-0">
+          <div class="flex items-center justify-between md:hidden mb-1">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Search / Select Part</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="inspectPartStock(this)" class="text-xs font-semibold text-blue-600 px-1.5 py-0.5 rounded bg-blue-50">
+                Stock
+              </button>
+              <button type="button" onclick="deleteLineRow(this, 'parts')" class="text-xs font-semibold text-rose-600 px-1.5 py-0.5 rounded bg-rose-50">
+                Remove
+              </button>
+            </div>
+          </div>
+          <div data-role="part-combo-host"></div>
+          <input type="hidden" data-field="partId" value="${escapeHtml(selectedPartId)}" />
         </td>
-        <td class="p-1 text-center">
+
+        <td class="hidden md:table-cell p-1 text-center">
           <button type="button" onclick="inspectPartStock(this)" title="View available stock"
             class="w-6 h-6 inline-flex items-center justify-center rounded text-slate-400 hover:text-blue-600 hover:bg-slate-100">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1312,33 +1655,47 @@
             </svg>
           </button>
         </td>
-        <td class="p-1">
-          <input type="text" data-field="desc" value="${escapeHtml(descVal)}" placeholder="Description"
+
+        <td class="block md:table-cell md:p-1 mb-2 md:mb-0">
+          <input type="text" data-field="desc" value="${escapeHtml(descVal)}" placeholder="Part description"
             oninput="markEditorDirty()"
-            class="w-full h-7 px-2 text-xs bg-white border border-slate-300 rounded text-slate-800" />
+            class="w-full h-9 md:h-7 px-2.5 md:px-2 text-base md:text-xs bg-white border border-slate-300 rounded text-slate-800" />
         </td>
-        <td class="p-1">
+
+        <td class="inline-block w-[23%] md:w-auto md:table-cell md:p-1 pr-1 align-top">
+          <label class="block md:hidden text-[10px] font-semibold text-slate-500 mb-0.5">Qty</label>
           <input type="number" data-field="qty" value="${qtyVal}" min="0" step="0.01"
             oninput="updateRowTotal(this); markEditorDirty();"
-            class="w-full h-7 px-2 text-right font-mono text-xs bg-white border border-slate-300 rounded text-slate-800" />
+            class="w-full h-9 md:h-7 px-1.5 text-right font-mono text-base md:text-xs bg-white border border-slate-300 rounded text-slate-800" />
         </td>
-        <td class="p-1">
-          <select data-field="uom" onchange="markEditorDirty()" class="w-full h-7 px-1.5 text-xs bg-white border border-slate-300 rounded text-slate-800">
+
+        <td class="inline-block w-[23%] md:w-auto md:table-cell md:p-1 px-1 align-top">
+          <label class="block md:hidden text-[10px] font-semibold text-slate-500 mb-0.5">UOM</label>
+          <select data-field="uom" onchange="markEditorDirty()" class="w-full h-9 md:h-7 px-1.5 text-sm md:text-xs bg-white border border-slate-300 rounded text-slate-800">
             ${uomOptionsHtml}
           </select>
         </td>
-        <td class="p-1">
+
+        <td class="inline-block w-[31%] md:w-auto md:table-cell md:p-1 px-1 align-top">
+          <label class="block md:hidden text-[10px] font-semibold text-slate-500 mb-0.5">Price</label>
           <input type="number" data-field="price" value="${priceVal}" min="0" step="0.001"
             oninput="updateRowTotal(this); markEditorDirty();"
-            class="w-full h-7 px-2 text-right font-mono text-xs bg-white border border-slate-300 rounded text-slate-800" />
+            class="w-full h-9 md:h-7 px-1.5 text-right font-mono text-base md:text-xs bg-white border border-slate-300 rounded text-slate-800" />
         </td>
-        <td class="p-1">
+
+        <td class="inline-block w-[21%] md:w-auto md:table-cell md:p-1 pl-1 align-top">
+          <label class="block md:hidden text-[10px] font-semibold text-slate-500 mb-0.5">Tax %</label>
           <input type="number" data-field="tax" value="${taxVal}" min="0" max="100" step="0.1"
             oninput="updateRowTotal(this); markEditorDirty();"
-            class="w-full h-7 px-2 text-right font-mono text-xs bg-white border border-slate-300 rounded text-slate-800" />
+            class="w-full h-9 md:h-7 px-1.5 text-right font-mono text-base md:text-xs bg-white border border-slate-300 rounded text-slate-800" />
         </td>
-        <td class="p-1 text-right font-mono text-xs font-semibold text-slate-800" data-field="total">0.000</td>
-        <td class="p-1 text-center">
+
+        <td class="flex md:table-cell items-center justify-between pt-2 mt-2 border-t border-slate-200/80 md:border-0 md:pt-1 md:mt-0 md:p-1 text-right font-mono text-xs font-semibold text-slate-800">
+          <span class="md:hidden font-sans text-[11px] font-semibold text-slate-500">Line Total</span>
+          <span data-field="total" class="text-sm md:text-xs font-bold md:font-semibold text-slate-900">0.000</span>
+        </td>
+
+        <td class="hidden md:table-cell p-1 text-center">
           <button type="button" onclick="deleteLineRow(this, 'parts')" title="Remove row (Ctrl+Backspace)"
             class="w-6 h-6 inline-flex items-center justify-center rounded text-rose-500 hover:bg-rose-50 hover:text-rose-700 font-bold">
             &times;
@@ -1347,25 +1704,46 @@
       `;
 
       tbody.appendChild(tr);
+
+      const partIdHidden = tr.querySelector('[data-field="partId"]');
+      const partComboHost = tr.querySelector('[data-role="part-combo-host"]');
+      const partCombo = createSearchableCombobox({
+        wrapper: partComboHost,
+        placeholder: 'Search part code or name...',
+        initialText: initialPartLabel,
+        allowCustomText: false,
+        getItems: () =>
+          partsCatalog.map((p) => ({
+            id: p.id,
+            primary: `${p.code} — ${p.name}`,
+            secondary: `Stock: ${p.stock ?? 0} ${p.uom || 'PCS'}${p.desc ? ` • ${p.desc}` : ''}`,
+            metaRight: Number(p.price || 0).toFixed(3),
+            displayValue: `${p.code} — ${p.name}`,
+            searchText: `${p.code} ${p.name} ${p.desc || ''}`,
+            raw: p
+          })),
+        onSelectItem: (item) => {
+          partIdHidden.value = item.id;
+          tr.querySelector('[data-field="desc"]').value = item.raw.desc || item.raw.name || '';
+          tr.querySelector('[data-field="uom"]').value = item.raw.uom || 'PCS';
+          tr.querySelector('[data-field="price"]').value = Number(item.raw.price || 0).toFixed(3);
+          tr.querySelector('[data-field="tax"]').value = Number(item.raw.tax ?? 0);
+          updateRowTotal(tr.querySelector('[data-field="price"]'));
+        },
+        onChangeText: () => {
+          partIdHidden.value = '';
+        }
+      });
+
+      tr._partCombo = partCombo;
+
       attachRowKeyboardNav(tr, 'parts');
       updateRowTotal(tr.querySelector('[data-field="qty"]'));
 
       if (shouldFocus) {
-        tr.querySelector('[data-field="partId"]').focus();
+        partCombo.focus();
       }
       return tr;
-    };
-
-    window.handlePartSelectChange = function (selectEl) {
-      const tr = selectEl.closest('tr');
-      const part = partsCatalog.find((p) => p.id === selectEl.value);
-      if (part) {
-        tr.querySelector('[data-field="desc"]').value = part.desc || part.name || '';
-        tr.querySelector('[data-field="uom"]').value = part.uom || 'PCS';
-        tr.querySelector('[data-field="price"]').value = Number(part.price || 0).toFixed(3);
-        tr.querySelector('[data-field="tax"]').value = Number(part.tax || 0);
-      }
-      updateRowTotal(selectEl);
     };
 
     window.handleQuickPartAdd = function () {
@@ -1381,7 +1759,8 @@
         (p) =>
           String(p.code || '').toLowerCase().includes(query) ||
           String(p.name || '').toLowerCase().includes(query) ||
-          `${p.code} - ${p.name}`.toLowerCase() === query
+          `${p.code} - ${p.name}`.toLowerCase() === query ||
+          `${p.code} — ${p.name}`.toLowerCase() === query
       );
 
       if (!matched) {
@@ -1391,19 +1770,27 @@
         return;
       }
 
+      const applyPartToRow = (row) => {
+        row.querySelector('[data-field="partId"]').value = matched.id;
+        if (row._partCombo) row._partCombo.setValue(`${matched.code} — ${matched.name}`);
+        row.querySelector('[data-field="desc"]').value = matched.desc || matched.name || '';
+        row.querySelector('[data-field="uom"]').value = matched.uom || 'PCS';
+        row.querySelector('[data-field="price"]').value = Number(matched.price || 0).toFixed(3);
+        row.querySelector('[data-field="tax"]').value = Number(matched.tax ?? 0);
+        updateRowTotal(row.querySelector('[data-field="price"]'));
+        const qtyInp = row.querySelector('[data-field="qty"]');
+        qtyInp.focus();
+        qtyInp.select();
+      };
+
       const rows = Array.from(document.querySelectorAll('#partsBody tr'));
       const emptyRow = rows.find((r) => !r.querySelector('[data-field="partId"]').value);
 
       if (emptyRow) {
-        const sel = emptyRow.querySelector('[data-field="partId"]');
-        sel.value = matched.id;
-        handlePartSelectChange(sel);
-        emptyRow.querySelector('[data-field="qty"]').focus();
-        emptyRow.querySelector('[data-field="qty"]').select();
+        applyPartToRow(emptyRow);
       } else {
-        const newRow = addPartRow(false, { ...matched, partId: matched.id, qty: 1 });
-        newRow.querySelector('[data-field="qty"]').focus();
-        newRow.querySelector('[data-field="qty"]').select();
+        const newRow = addPartRow(false);
+        applyPartToRow(newRow);
       }
 
       markEditorDirty();
@@ -1424,16 +1811,18 @@
       const partId = tr.querySelector('[data-field="partId"]').value;
       const part = partsCatalog.find((p) => p.id === partId);
       if (!part) {
-        showToast('Select a part first to inspect stock levels.', 'slate');
+        showToast('Search and select a part first to inspect stock levels.', 'slate');
         return;
       }
       showToast(`${part.code}: ${part.stock ?? 0} ${part.uom || 'PCS'} in stock @ ${Number(part.price || 0).toFixed(3)}`, 'blue');
     };
 
     function attachRowKeyboardNav(tr, tableType) {
-      const inputs = Array.from(tr.querySelectorAll('input, select'));
+      const inputs = Array.from(tr.querySelectorAll('input:not([type="hidden"]), select'));
       inputs.forEach((el, idx) => {
         el.addEventListener('keydown', (e) => {
+          if (e.defaultPrevented) return;
+
           if ((e.ctrlKey && e.key === 'Backspace') || (e.altKey && e.key === 'Delete')) {
             e.preventDefault();
             const delBtn = tr.querySelector('button[onclick^="deleteLineRow"]');
@@ -1462,8 +1851,11 @@
       markEditorDirty();
 
       if (rows.length <= 1) {
+        if (tr._serviceCombo) tr._serviceCombo.setValue('');
+        if (tr._partCombo) tr._partCombo.setValue('');
         tr.querySelectorAll('input').forEach((inp) => {
-          inp.value = inp.dataset.field === 'qty' ? '1' : inp.type === 'number' ? '0' : '';
+          if (inp.type === 'hidden') inp.value = '';
+          else inp.value = inp.dataset.field === 'qty' ? '1' : inp.type === 'number' ? '0' : '';
         });
         tr.querySelectorAll('select').forEach((sel) => (sel.selectedIndex = 0));
         updateRowTotal(tr.querySelector('[data-field="qty"]'));
@@ -1474,14 +1866,14 @@
       const prevRow = tr.previousElementSibling || tr.nextElementSibling;
       tr.remove();
       recalculateTotals();
-      if (prevRow) {
-        const focusTarget = prevRow.querySelector('input, select');
+      if (prevRow && window.innerWidth >= 768) {
+        const focusTarget = prevRow.querySelector('input:not([type="hidden"]), select');
         if (focusTarget) focusTarget.focus();
       }
     };
 
     // =========================================================================
-    // 6. LIVE 3-DECIMAL CALCULATIONS
+    // 7. LIVE 3-DECIMAL CALCULATIONS
     // =========================================================================
     window.updateRowTotal = function (el) {
       const tr = el.closest('tr');
@@ -1521,7 +1913,7 @@
     };
 
     // =========================================================================
-    // 7. HEADER HELPERS (JOB CARD AUTOFILL & CREDIT SALE TOGGLE)
+    // 8. HEADER HELPERS & SAVE TO FIRESTORE
     // =========================================================================
     window.handleJobCardInput = function () {
       const jc = document.getElementById('jobCardInput').value.trim();
@@ -1530,7 +1922,7 @@
       if (jc === 'JC-2026-084') {
         document.getElementById('servicesBody').innerHTML = '';
         document.getElementById('partsBody').innerHTML = '';
-        addServiceRow(false, { desc: 'Screen & Battery Installation Labour', qty: 1, price: 10.0, tax: 5 });
+        addServiceRow(false, { desc: 'Screen Replacement Labour', qty: 1, price: 12.0, tax: 5 });
         const scr = partsCatalog.find((p) => p.code === 'SCR-02');
         const bat = partsCatalog.find((p) => p.code === 'BAT-01');
         if (scr) addPartRow(false, { ...scr, partId: scr.id, qty: 1 });
@@ -1560,9 +1952,6 @@
       }
     };
 
-    // =========================================================================
-    // 8. SAVE INVOICE TO FIRESTORE (CREATE OR UPDATE)
-    // =========================================================================
     function collectEditorInvoicePayload() {
       const custSelect = document.getElementById('customerSelect');
       const customerId = custSelect.value;
@@ -1572,7 +1961,7 @@
 
       const services = [];
       document.querySelectorAll('#servicesBody tr').forEach((tr) => {
-        const desc = tr.querySelector('[data-field="desc"]').value.trim();
+        const desc = (tr._serviceCombo ? tr._serviceCombo.getValue() : '').trim();
         const qty = parseFloat(tr.querySelector('[data-field="qty"]').value) || 0;
         const price = parseFloat(tr.querySelector('[data-field="price"]').value) || 0;
         const tax = parseFloat(tr.querySelector('[data-field="tax"]').value) || 0;
@@ -1590,8 +1979,9 @@
       const parts = [];
       document.querySelectorAll('#partsBody tr').forEach((tr) => {
         const partId = tr.querySelector('[data-field="partId"]').value;
+        const comboText = (tr._partCombo ? tr._partCombo.getValue() : '').trim();
         const partObj = partsCatalog.find((p) => p.id === partId);
-        const desc = tr.querySelector('[data-field="desc"]').value.trim();
+        const desc = tr.querySelector('[data-field="desc"]').value.trim() || comboText;
         const qty = parseFloat(tr.querySelector('[data-field="qty"]').value) || 0;
         const uom = tr.querySelector('[data-field="uom"]').value;
         const price = parseFloat(tr.querySelector('[data-field="price"]').value) || 0;
@@ -1600,7 +1990,7 @@
           parts.push({
             partId,
             partCode: partObj ? partObj.code : '',
-            partName: partObj ? partObj.name : '',
+            partName: partObj ? partObj.name : comboText,
             desc,
             qty,
             uom,
@@ -1642,44 +2032,47 @@
 
       if (payload.services.length === 0 && payload.parts.length === 0) {
         showToast('Add at least one Service or Part item before saving.', 'amber');
-        const firstDesc = document.querySelector('#servicesBody [data-field="desc"]');
-        if (firstDesc) firstDesc.focus();
+        const firstSvc = document.querySelector('#servicesBody [data-role="combo-input"]');
+        if (firstSvc) firstSvc.focus();
         return;
       }
 
       if (!payload.isCredit && !payload.paymentAccount) {
-        showToast('Select a Payment Account (F8) or enable Credit Sale (F6).', 'amber');
+        showToast('Select a Payment Account or enable Credit Sale.', 'amber');
         document.getElementById('paymentAccountSelect').focus();
         return;
       }
 
       const saveBtn = document.getElementById('saveInvoiceBtn');
-      saveBtn.disabled = true;
+      const mobileSaveBtn = document.getElementById('mobileSaveInvoiceBtn');
+      if (saveBtn) saveBtn.disabled = true;
+      if (mobileSaveBtn) mobileSaveBtn.disabled = true;
 
       try {
         if (editingInvoiceId) {
           await setDoc(doc(db, 'invoices', editingInvoiceId), payload, { merge: true });
-          showToast(`Updated ${payload.invoiceNumber} in real time!`, 'emerald');
+          showToast(`Updated ${payload.invoiceNumber}!`, 'emerald');
         } else {
           await addDoc(collection(db, 'invoices'), {
             ...payload,
             createdAt: serverTimestamp()
           });
-          showToast(`Saved ${payload.invoiceNumber} to Firestore!`, 'emerald');
+          showToast(`Saved ${payload.invoiceNumber}!`, 'emerald');
         }
 
         editorDirty = false;
         switchView('list');
       } catch (err) {
         console.error('Error saving invoice:', err);
-        showToast(`Failed to save invoice: ${err.message}`, 'amber');
+        showToast(`Failed to save: ${err.message}`, 'amber');
       } finally {
-        saveBtn.disabled = false;
+        if (saveBtn) saveBtn.disabled = false;
+        if (mobileSaveBtn) mobileSaveBtn.disabled = false;
       }
     };
 
     // =========================================================================
-    // 9. QUICK CUSTOMER & PART MODALS (FIRESTORE WRITES)
+    // 9. QUICK CUSTOMER & PART MODALS
     // =========================================================================
     window.openCustomerModal = function () {
       document.getElementById('customerModal').classList.remove('hidden');
@@ -1691,7 +2084,9 @@
 
     window.closeCustomerModal = function () {
       document.getElementById('customerModal').classList.add('hidden');
-      if (activeView === 'editor') document.getElementById('customerSelect').focus();
+      if (activeView === 'editor' && window.innerWidth >= 768) {
+        document.getElementById('customerSelect').focus();
+      }
     };
 
     window.saveNewCustomerToFirestore = async function (e) {
@@ -1714,7 +2109,7 @@
           sel.value = docRef.id;
           markEditorDirty();
         }, 80);
-        showToast(`Customer "${name}" saved to Firestore!`, 'emerald');
+        showToast(`Customer "${name}" saved!`, 'emerald');
       } catch (err) {
         showToast(`Error adding customer: ${err.message}`, 'amber');
       }
@@ -1731,7 +2126,9 @@
 
     window.closeQuickPartModal = function () {
       document.getElementById('partCatalogModal').classList.add('hidden');
-      if (activeView === 'editor') document.getElementById('barcodeSearchInput').focus();
+      if (activeView === 'editor' && window.innerWidth >= 768) {
+        document.getElementById('barcodeSearchInput').focus();
+      }
     };
 
     window.saveNewPartToFirestore = async function (e) {
@@ -1758,14 +2155,14 @@
           createdAt: serverTimestamp()
         });
         closeQuickPartModal();
-        showToast(`Part ${code} added to Firestore catalog!`, 'emerald');
+        showToast(`Part ${code} added to catalog!`, 'emerald');
       } catch (err) {
         showToast(`Error adding part: ${err.message}`, 'amber');
       }
     };
 
     // =========================================================================
-    // 10. CONFIRMATION DIALOG & A4 PRINT PREVIEW (F11)
+    // 10. CONFIRMATION DIALOG & A4 PRINT PREVIEW
     // =========================================================================
     function openConfirmDialog(title, message, onConfirm) {
       document.getElementById('confirmDialogTitle').textContent = title;
@@ -1844,64 +2241,66 @@
         : `<tr><td colspan="7" class="py-4 text-center text-xs text-slate-400">No line items</td></tr>`;
 
       printArea.innerHTML = `
-        <div class="flex items-start justify-between border-b-2 border-slate-800 pb-4 mb-4">
-          <div>
-            <h2 class="text-xl font-bold tracking-tight text-slate-900">BITPRO SALE &amp; SERVICE</h2>
-            <p class="text-xs text-slate-500">Al Ghubrah, Muscat, Sultanate of Oman</p>
-            <p class="text-xs text-slate-500">VATIN: OM1100987654</p>
-          </div>
-          <div class="text-right">
-            <div class="text-lg font-bold uppercase tracking-wider text-blue-700">Tax Invoice</div>
-            <div class="font-mono text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(inv.invoiceNumber || '')}</div>
-            <div class="text-xs text-slate-600 mt-0.5">Date: <span class="font-mono font-semibold">${escapeHtml(inv.invoiceDate || '')}</span></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4 mb-5 text-xs bg-slate-50 p-3 rounded border border-slate-200">
-          <div>
-            <div class="text-[10px] font-bold uppercase text-slate-400">Billed To</div>
-            <div class="font-bold text-slate-900 text-sm mt-0.5">${escapeHtml(inv.customerName || 'Walk-in Customer')}</div>
-            ${inv.jobCard ? `<div class="text-slate-600 mt-0.5">Job Card: <span class="font-mono font-semibold">${escapeHtml(inv.jobCard)}</span></div>` : ''}
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] font-bold uppercase text-slate-400">Payment Mode</div>
-            <div class="font-bold text-slate-900 mt-0.5">${inv.isCredit ? 'CREDIT SALE' : 'PAID'} (${escapeHtml(inv.paymentAccount || 'Cash')})</div>
-            ${inv.notes ? `<div class="text-slate-600 mt-0.5">Notes: ${escapeHtml(inv.notes)}</div>` : ''}
-          </div>
-        </div>
-
-        <table class="w-full border-collapse text-left mb-5">
-          <thead>
-            <tr class="bg-slate-800 text-white text-[10px] uppercase tracking-wider">
-              <th class="py-1.5 px-2">#</th>
-              <th class="py-1.5 px-2">Code</th>
-              <th class="py-1.5 px-2">Description</th>
-              <th class="py-1.5 px-2 text-right">Qty</th>
-              <th class="py-1.5 px-2 text-right">Unit Price</th>
-              <th class="py-1.5 px-2 text-right">Tax %</th>
-              <th class="py-1.5 px-2 text-right">Total</th>
-            </tr>
-          </thead>
-          <tbody>${linesHtml}</tbody>
-        </table>
-
-        <div class="flex justify-end">
-          <div class="w-64 space-y-1 text-xs">
-            <div class="flex justify-between text-slate-600">
-              <span>Sub Total:</span>
-              <span class="font-mono font-semibold">${Number(inv.subTotal || 0).toFixed(3)}</span>
+        <div class="min-w-[540px]">
+          <div class="flex items-start justify-between border-b-2 border-slate-800 pb-4 mb-4">
+            <div>
+              <h2 class="text-xl font-bold tracking-tight text-slate-900">BITPRO SALE &amp; SERVICE</h2>
+              <p class="text-xs text-slate-500">Al Ghubrah, Muscat, Sultanate of Oman</p>
+              <p class="text-xs text-slate-500">VATIN: OM1100987654</p>
             </div>
-            <div class="flex justify-between text-slate-600">
-              <span>Discount:</span>
-              <span class="font-mono font-semibold">-${Number(inv.discount || 0).toFixed(3)}</span>
+            <div class="text-right">
+              <div class="text-lg font-bold uppercase tracking-wider text-blue-700">Tax Invoice</div>
+              <div class="font-mono text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(inv.invoiceNumber || '')}</div>
+              <div class="text-xs text-slate-600 mt-0.5">Date: <span class="font-mono font-semibold">${escapeHtml(inv.invoiceDate || '')}</span></div>
             </div>
-            <div class="flex justify-between text-slate-600">
-              <span>VAT / Tax:</span>
-              <span class="font-mono font-semibold">${Number(inv.taxTotal || 0).toFixed(3)}</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-5 text-xs bg-slate-50 p-3 rounded border border-slate-200">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Billed To</div>
+              <div class="font-bold text-slate-900 text-sm mt-0.5">${escapeHtml(inv.customerName || 'Walk-in Customer')}</div>
+              ${inv.jobCard ? `<div class="text-slate-600 mt-0.5">Job Card: <span class="font-mono font-semibold">${escapeHtml(inv.jobCard)}</span></div>` : ''}
             </div>
-            <div class="flex justify-between text-sm font-bold text-slate-900 border-t-2 border-slate-800 pt-1.5">
-              <span>Grand Total (OMR):</span>
-              <span class="font-mono">${Number(inv.grandTotal || 0).toFixed(3)}</span>
+            <div class="text-right">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Payment Mode</div>
+              <div class="font-bold text-slate-900 mt-0.5">${inv.isCredit ? 'CREDIT SALE' : 'PAID'} (${escapeHtml(inv.paymentAccount || 'Cash')})</div>
+              ${inv.notes ? `<div class="text-slate-600 mt-0.5">Notes: ${escapeHtml(inv.notes)}</div>` : ''}
+            </div>
+          </div>
+
+          <table class="w-full border-collapse text-left mb-5">
+            <thead>
+              <tr class="bg-slate-800 text-white text-[10px] uppercase tracking-wider">
+                <th class="py-1.5 px-2">#</th>
+                <th class="py-1.5 px-2">Code</th>
+                <th class="py-1.5 px-2">Description</th>
+                <th class="py-1.5 px-2 text-right">Qty</th>
+                <th class="py-1.5 px-2 text-right">Unit Price</th>
+                <th class="py-1.5 px-2 text-right">Tax %</th>
+                <th class="py-1.5 px-2 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>${linesHtml}</tbody>
+          </table>
+
+          <div class="flex justify-end">
+            <div class="w-64 space-y-1 text-xs">
+              <div class="flex justify-between text-slate-600">
+                <span>Sub Total:</span>
+                <span class="font-mono font-semibold">${Number(inv.subTotal || 0).toFixed(3)}</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Discount:</span>
+                <span class="font-mono font-semibold">-${Number(inv.discount || 0).toFixed(3)}</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>VAT / Tax:</span>
+                <span class="font-mono font-semibold">${Number(inv.taxTotal || 0).toFixed(3)}</span>
+              </div>
+              <div class="flex justify-between text-sm font-bold text-slate-900 border-t-2 border-slate-800 pt-1.5">
+                <span>Grand Total (OMR):</span>
+                <span class="font-mono">${Number(inv.grandTotal || 0).toFixed(3)}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1916,7 +2315,7 @@
     };
 
     // =========================================================================
-    // 11. GLOBAL KEYBOARD SHORTCUT CONTROLLER (CONTEXT-AWARE)
+    // 11. DESKTOP KEYBOARD SHORTCUT CONTROLLER
     // =========================================================================
     function isAnyModalOpen() {
       return (
@@ -1935,7 +2334,8 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      // 1. Handle Modals First
+      if (e.defaultPrevented) return;
+
       if (isAnyModalOpen()) {
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -1944,21 +2344,18 @@
         return;
       }
 
-      // 2. Global Alt+N -> New Invoice
       if (e.altKey && (e.key === 'n' || e.key === 'N')) {
         e.preventDefault();
         openInvoiceEditor(null);
         return;
       }
 
-      // 3. Global Alt+Left -> Back to Invoices from Editor
       if (e.altKey && e.key === 'ArrowLeft' && activeView === 'editor') {
         e.preventDefault();
         attemptGoBackToInvoices();
         return;
       }
 
-      // 4. Route Shortcuts Based on Active View
       if (activeView === 'list') {
         const searchInput = document.getElementById('listSearchInput');
         const isTypingInSearch = document.activeElement === searchInput;
@@ -2042,7 +2439,6 @@
         return;
       }
 
-      // Editor view shortcuts
       switch (key) {
         case 'Escape':
           attemptGoBackToInvoices();
@@ -2117,7 +2513,7 @@
         amber: 'bg-amber-600 text-white border-amber-500',
         slate: 'bg-slate-800 text-white border-slate-700'
       };
-      toast.className = `px-3.5 py-2 rounded-md border shadow-lg text-xs font-medium transition-all duration-200 ${colorMap[color] || colorMap.slate}`;
+      toast.className = `px-3.5 py-2 rounded-md border shadow-lg text-xs font-medium transition-all duration-200 text-center sm:text-left ${colorMap[color] || colorMap.slate}`;
       toast.textContent = message;
       container.appendChild(toast);
 
@@ -2136,7 +2532,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Boot Real-Time Firestore Listeners on Load
     window.addEventListener('DOMContentLoaded', () => {
       initFirestoreListeners();
     });
